@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProductPulse — Growth Intelligence Platform</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f7fc;color:#1a1a2e;min-height:100vh}
+.dash{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid #e8e6f0}
+.logo{font-size:18px;font-weight:600;color:#1a1a2e}
+.logo span{color:#5341c4}
+.badge{font-size:11px;padding:4px 10px;background:#eeedfe;color:#3c3489;border-radius:20px;font-weight:500}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px}
+.tab{font-size:13px;padding:6px 14px;border:1px solid #d8d6e8;border-radius:20px;cursor:pointer;color:#666;background:#fff;transition:all .15s;font-weight:500}
+.tab:hover{border-color:#5341c4;color:#5341c4}
+.tab.active{background:#5341c4;color:#fff;border-color:#5341c4}
+.section{display:none}
+.section.active{display:block}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr!important}}
+.kpi{background:#fff;border-radius:10px;padding:14px 16px;border:1px solid #ede9f8}
+.kpi-label{font-size:11px;color:#888;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.kpi-val{font-size:24px;font-weight:600;color:#1a1a2e}
+.kpi-sub{font-size:11px;color:#888;margin-top:4px}
+.up{color:#0f6e56!important}.dn{color:#c0392b!important}
+.card{background:#fff;border-radius:14px;padding:18px 20px;margin-bottom:16px;border:1px solid #ede9f8}
+.card-title{font-size:11px;font-weight:600;color:#888;margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em}
+.chart-wrap{position:relative;width:100%}
+.h240{height:240px}.h280{height:280px}.h200{height:200px}.h180{height:180px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.insight{background:#eeedfe;border-radius:8px;padding:12px 14px;margin-top:14px;border-left:3px solid #5341c4}
+.insight p{font-size:12px;color:#3c3489;line-height:1.6}
+.insight strong{font-weight:600}
+.funnel-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.funnel-label{font-size:12px;color:#555;width:120px;flex-shrink:0;font-weight:500}
+.funnel-bar-wrap{flex:1;background:#f0eefa;border-radius:5px;height:32px;overflow:hidden}
+.funnel-bar{height:100%;border-radius:5px;display:flex;align-items:center;padding-left:10px;font-size:12px;font-weight:600;color:#fff}
+.funnel-pct{font-size:12px;color:#555;width:55px;text-align:right;flex-shrink:0;font-weight:500}
+.seg-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0eefa}
+.seg-row:last-child{border-bottom:none}
+.seg-name{font-size:13px;font-weight:600;width:100px;flex-shrink:0}
+.seg-bar-wrap{flex:1;background:#f0eefa;border-radius:4px;height:16px;overflow:hidden}
+.seg-bar{height:100%;border-radius:4px}
+.seg-stats{font-size:11px;color:#666;text-align:right;width:130px;flex-shrink:0}
+.feat-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.feat-name{font-size:12px;color:#555;width:130px;flex-shrink:0}
+.feat-bar-wrap{flex:1;background:#f0eefa;border-radius:3px;height:14px;overflow:hidden}
+.feat-bar{height:100%;border-radius:3px}
+.feat-val{font-size:11px;color:#666;width:44px;text-align:right}
+.risk-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.risk-card{border-radius:8px;padding:12px 14px}
+.risk-label{font-size:11px;margin-bottom:4px;font-weight:600}
+.risk-count{font-size:20px;font-weight:700}
+.ab-compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.ab-card{border-radius:10px;padding:16px;border:1px solid #ede9f8;background:#fafafa}
+.ab-card.winner{border:2px solid #1d9e75;background:#f0faf6}
+.ab-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.ab-val{font-size:30px;font-weight:700}
+.ab-sub{font-size:12px;color:#666;margin-top:6px}
+.decision-item{padding:14px 0;border-bottom:1px solid #f0eefa}
+.decision-item:last-child{border-bottom:none}
+.d-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;display:inline-block;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+.d-title{font-size:14px;font-weight:600;color:#1a1a2e;margin-bottom:6px}
+.d-desc{font-size:12px;color:#555;line-height:1.6}
+.d-impact{font-size:12px;font-weight:600;margin-top:8px;padding:6px 10px;background:#e1f5ee;color:#085041;border-radius:6px;display:inline-block}
+.cohort-table{width:100%;border-collapse:collapse;font-size:12px}
+.cohort-table th{text-align:left;padding:8px 10px;color:#888;font-weight:500;border-bottom:1px solid #f0eefa;font-size:11px;text-transform:uppercase}
+.cohort-table td{padding:8px 10px;color:#1a1a2e;border-bottom:1px solid #f8f7fc}
+.heat{display:inline-block;padding:2px 8px;border-radius:4px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="dash">
+  <div class="topbar">
+    <div class="logo">Product<span>Pulse</span> Analytics</div>
+    <span class="badge">30,000 users · H1 2024 · 335K events</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="show('growth',this)">📈 Growth</button>
+    <button class="tab" onclick="show('retention',this)">🔁 Retention</button>
+    <button class="tab" onclick="show('funnel',this)">🏗 Funnel</button>
+    <button class="tab" onclick="show('churn',this)">⚠️ Churn</button>
+    <button class="tab" onclick="show('revenue',this)">💰 Revenue</button>
+    <button class="tab" onclick="show('ab',this)">🧪 A/B Test</button>
+    <button class="tab" onclick="show('decisions',this)">🎯 Decisions</button>
+  </div>
+
+  <!-- GROWTH -->
+  <div id="growth" class="section active">
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Total users</div><div class="kpi-val">30,000</div><div class="kpi-sub">H1 2024</div></div>
+      <div class="kpi"><div class="kpi-label">Jun MAU</div><div class="kpi-val">16,652</div><div class="kpi-sub up">↑ +38% vs Jan</div></div>
+      <div class="kpi"><div class="kpi-label">Jun avg DAU</div><div class="kpi-val">1,462</div><div class="kpi-sub up">↑ +151% vs Jan</div></div>
+      <div class="kpi"><div class="kpi-label">DAU/MAU</div><div class="kpi-val">8.8%</div><div class="kpi-sub dn">benchmark: 20%+</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Daily active users — Jan to Jun 2024</div>
+      <div class="chart-wrap h240"><canvas id="dauChart"></canvas></div>
+      <div class="insight"><p><strong>Insight:</strong> DAU grew +151% over 6 months (582 → 1,462). Strong organic growth confirmed. However, DAU/MAU at 8.8% is below the 20%+ healthy engagement benchmark. <strong>So what?</strong> This is a re-engagement problem, not an acquisition problem. Users install but don't return daily.</p></div>
+    </div>
+    <div class="card">
+      <div class="card-title">DAU/MAU ratio trend by month</div>
+      <div class="chart-wrap h200"><canvas id="daumauChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- RETENTION -->
+  <div id="retention" class="section">
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">D1 retention</div><div class="kpi-val">100%</div><div class="kpi-sub">all users start D0</div></div>
+      <div class="kpi"><div class="kpi-label">D7 retention</div><div class="kpi-val">12.2%</div><div class="kpi-sub dn">benchmark: 25%+</div></div>
+      <div class="kpi"><div class="kpi-label">D30 retention</div><div class="kpi-val">11.0%</div><div class="kpi-sub dn">benchmark: 10–15%</div></div>
+      <div class="kpi"><div class="kpi-label">Overall churn</div><div class="kpi-val">71.6%</div><div class="kpi-sub dn">inactive 7+ days</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Retention curves by cohort (D0 → D30)</div>
+      <div class="chart-wrap h240"><canvas id="retChart"></canvas></div>
+      <div class="insight"><p><strong>Insight:</strong> The app loses 87.8% of users between D1 and D7. The first 7 days are make-or-break. <strong>So what?</strong> A user who doesn't return by D7 has less than 1% chance of becoming a long-term user. Prioritize early activation above everything else.</p></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Cohort retention heatmap</div>
+      <table class="cohort-table">
+        <thead><tr><th>Cohort</th><th>Users</th><th>D1</th><th>D7</th><th>D30</th><th>Trend</th></tr></thead>
+        <tbody id="cohortBody"></tbody>
+      </table>
+      <div class="insight"><p><strong>Insight:</strong> Newer cohorts show improving D7 retention (Jan: 8.6% → May: 29.2%). The product improvements made in Q2 are working. <strong>So what?</strong> Identify what changed in Feb–May and double down. The trend shows a path to 30%+ D7 retention.</p></div>
+    </div>
+  </div>
+
+  <!-- FUNNEL -->
+  <div id="funnel" class="section">
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Install → session</div><div class="kpi-val">100%</div><div class="kpi-sub">zero D0 friction</div></div>
+      <div class="kpi"><div class="kpi-label">→ repeat session</div><div class="kpi-val">75.9%</div><div class="kpi-sub dn">-24.1% drop-off</div></div>
+      <div class="kpi"><div class="kpi-label">→ purchase</div><div class="kpi-val">17.1%</div><div class="kpi-sub dn">-77.5% from repeat</div></div>
+      <div class="kpi"><div class="kpi-label">Biggest leak</div><div class="kpi-val">Step 3</div><div class="kpi-sub">repeat → purchase</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Conversion funnel — install to purchase</div>
+      <div id="funnelViz" style="padding:8px 0"></div>
+      <div class="insight"><p><strong>Insight:</strong> 82.9% of users never make a purchase. The critical gap is the "engaged but not paying" middle — 77.5% of repeat users never convert to payer. <strong>So what?</strong> This is a monetization gap, not an engagement problem. A discounted starter pack at session 3 could convert this cohort efficiently.</p></div>
+    </div>
+    <div class="card">
+      <div class="card-title">User segments</div>
+      <div id="segViz" style="padding:4px 0"></div>
+      <div class="insight"><p><strong>Insight:</strong> 55% of users are Dormant or Casual (≤2 sessions). Only 12.4% reach High-Value. <strong>So what?</strong> Moving just 5% of Casual users to Engaged adds ~450 potential payers worth ~$6,000 in revenue.</p></div>
+    </div>
+  </div>
+
+  <!-- CHURN -->
+  <div id="churn" class="section">
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Churn rate</div><div class="kpi-val">71.6%</div><div class="kpi-sub dn">21,480 users lost</div></div>
+      <div class="kpi"><div class="kpi-label">Model AUC</div><div class="kpi-val">0.712</div><div class="kpi-sub">logistic regression</div></div>
+      <div class="kpi"><div class="kpi-label">Critical risk users</div><div class="kpi-val">13,933</div><div class="kpi-sub dn">churn prob &gt;80%</div></div>
+      <div class="kpi"><div class="kpi-label">Early churn signal</div><div class="kpi-val">74.4%</div><div class="kpi-sub">if ≤1 session D0–D2</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Churn risk distribution</div>
+        <div class="risk-grid">
+          <div class="risk-card" style="background:#fde8e8"><div class="risk-label" style="color:#c0392b">Critical (&gt;80%)</div><div class="risk-count" style="color:#c0392b">13,933</div></div>
+          <div class="risk-card" style="background:#fef3e2"><div class="risk-label" style="color:#e67e22">High (60–80%)</div><div class="risk-count" style="color:#e67e22">10,458</div></div>
+          <div class="risk-card" style="background:#eeedfe"><div class="risk-label" style="color:#5341c4">Medium (30–60%)</div><div class="risk-count" style="color:#5341c4">3,905</div></div>
+          <div class="risk-card" style="background:#e8f8f3"><div class="risk-label" style="color:#0f6e56">Low (&lt;30%)</div><div class="risk-count" style="color:#0f6e56">1,704</div></div>
+        </div>
+        <div class="chart-wrap h180"><canvas id="riskChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Top churn drivers (feature importance)</div>
+        <div id="featViz" style="padding:4px 0 8px"></div>
+        <div class="insight"><p><strong>Root cause:</strong> Session count and days active are the strongest predictors. Users who don't form a habit in the first week almost never recover.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Early behavior vs churn risk</div>
+      <div class="chart-wrap h200"><canvas id="earlyChart"></canvas></div>
+      <div class="insight"><p><strong>Insight:</strong> Users with ≤1 session in the first 2 days have a 74.4% churn rate. The second session is the most important milestone in the entire user journey. <strong>So what?</strong> A D1 push notification targeting users without a second session could save thousands of users. Estimated cost: $0. Estimated impact: 15% re-activation = +3,220 active users.</p></div>
+    </div>
+  </div>
+
+  <!-- REVENUE -->
+  <div id="revenue" class="section">
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Total revenue</div><div class="kpi-val">$68,950</div><div class="kpi-sub">H1 2024</div></div>
+      <div class="kpi"><div class="kpi-label">ARPU</div><div class="kpi-val">$2.30</div><div class="kpi-sub">per user installed</div></div>
+      <div class="kpi"><div class="kpi-label">ARPPU</div><div class="kpi-val">$13.48</div><div class="kpi-sub">per paying user</div></div>
+      <div class="kpi"><div class="kpi-label">Payer rate</div><div class="kpi-val">17.1%</div><div class="kpi-sub">5,116 payers</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Revenue by country</div>
+        <div class="chart-wrap h280"><canvas id="countryChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Revenue by segment</div>
+        <div class="chart-wrap h280"><canvas id="segRevChart"></canvas></div>
+        <div class="insight"><p><strong>High-Value users (12.4% of base)</strong> generate ~83% of all revenue ($57K of $69K). <strong>So what?</strong> A VIP retention program for this segment has higher ROI than any acquisition campaign.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">LTV impact model — if D30 retention improves</div>
+      <div class="chart-wrap h200"><canvas id="ltvChart"></canvas></div>
+      <div class="insight"><p><strong>Insight:</strong> Current LTV ≈ $1.66. If D30 retention improves from 11% to 20% via better onboarding, LTV rises to ~$3.00 — an 81% increase. <strong>So what?</strong> Applied to 30K users, that's <strong>+$40,200 incremental revenue</strong> with zero new user acquisition spend.</p></div>
+    </div>
+  </div>
+
+  <!-- A/B -->
+  <div id="ab" class="section">
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Hypothesis</div><div class="kpi-val" style="font-size:14px;line-height:1.3">Fewer onboarding steps</div><div class="kpi-sub">3 vs 7 steps</div></div>
+      <div class="kpi"><div class="kpi-label">Sample size</div><div class="kpi-val">30,000</div><div class="kpi-sub">50/50 split</div></div>
+      <div class="kpi"><div class="kpi-label">D7 lift</div><div class="kpi-val up">+38.7%</div><div class="kpi-sub">12.0% → 16.7%</div></div>
+      <div class="kpi"><div class="kpi-label">Statistical sig.</div><div class="kpi-val up">p&lt;0.001</div><div class="kpi-sub">ship it</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">A/B test results — onboarding simplification</div>
+      <div class="ab-compare">
+        <div class="ab-card">
+          <div class="ab-label" style="color:#888">Control — current flow</div>
+          <div class="ab-val">12.0%</div>
+          <div class="ab-sub">D7 retention · 7-step onboarding · 15,000 users</div>
+        </div>
+        <div class="ab-card winner">
+          <div class="ab-label" style="color:#0f6e56">Variant — winner ✓</div>
+          <div class="ab-val" style="color:#085041">16.7%</div>
+          <div class="ab-sub" style="color:#0f6e56">D7 retention · 3-step onboarding · 15,000 users · +38.7% lift</div>
+        </div>
+      </div>
+      <div class="chart-wrap h200"><canvas id="abChart"></canvas></div>
+      <div class="insight"><p><strong>Result:</strong> Simplifying onboarding from 7 to 3 steps improves D7 retention by <strong>+38.7%</strong> (p &lt; 0.001, statistically significant). <strong>So what?</strong> Ship the variant immediately. At 30K users, +4.7% D7 retention = ~1,410 additional retained users. At ARPPU $13.48, that's <strong>+$19,007 incremental revenue</strong> per cohort.</p></div>
+    </div>
+  </div>
+
+  <!-- DECISIONS -->
+  <div id="decisions" class="section">
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Problems found</div><div class="kpi-val">5</div><div class="kpi-sub">data-backed</div></div>
+      <div class="kpi"><div class="kpi-label">Est. total impact</div><div class="kpi-val">+$87K</div><div class="kpi-sub">if all actions taken</div></div>
+      <div class="kpi"><div class="kpi-label">Quick wins (≤2wk)</div><div class="kpi-val">2</div><div class="kpi-sub">ship immediately</div></div>
+      <div class="kpi"><div class="kpi-label">Strategic plays</div><div class="kpi-val">3</div><div class="kpi-sub">1–3 month horizon</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Decision engine — recommended actions</div>
+      <div class="decision-item">
+        <span class="d-badge" style="background:#fde8e8;color:#c0392b">🚨 Critical — Ship now</span>
+        <div class="d-title">1. Simplify onboarding to 3 steps</div>
+        <div class="d-desc"><strong>Problem:</strong> A/B test confirms 38.7% more D7 retention with reduced friction. The current 7-step onboarding with profile setup, permissions, and tutorial kills early motivation.<br><strong>Action:</strong> Remove profile setup, permissions screen, and interactive tutorial from D0. Gate them behind first session completion using progressive disclosure.</div>
+        <div class="d-impact">💰 Impact: +$19,007 revenue per 30K install cohort</div>
+      </div>
+      <div class="decision-item">
+        <span class="d-badge" style="background:#fde8e8;color:#c0392b">🚨 Critical — Ship now</span>
+        <div class="d-title">2. D1 re-engagement push notification</div>
+        <div class="d-desc"><strong>Problem:</strong> 74.4% of users with ≤1 session in 48hrs churn permanently. There are 13,933 users in "Critical" churn risk right now.<br><strong>Action:</strong> Trigger a personalized push at 22hrs post-install if no second session detected. Copy: "You're 1 level away from your first reward 🏆" — makes the next action concrete and rewarding.</div>
+        <div class="d-impact">💰 Impact: 15% re-activation of at-risk users = +$4,350 LTV recovered</div>
+      </div>
+      <div class="decision-item">
+        <span class="d-badge" style="background:#fef3e2;color:#e67e22">⚡ High — 2–4 weeks</span>
+        <div class="d-title">3. $0.99 starter pack at session 3</div>
+        <div class="d-desc"><strong>Problem:</strong> 77.5% of repeat users never convert to payer. They're engaged but haven't seen a compelling enough reason to pay.<br><strong>Action:</strong> Introduce a time-limited "Starter Pack" at the start of session 3: heavily discounted ($0.99 vs $4.99 value), exclusive cosmetic + bonus content. Creates a low-risk first purchase moment at peak engagement.</div>
+        <div class="d-impact">💰 Impact: 5% of 22,760 repeat users convert = +$15,340 revenue</div>
+      </div>
+      <div class="decision-item">
+        <span class="d-badge" style="background:#fef3e2;color:#e67e22">⚡ High — 1–2 months</span>
+        <div class="d-title">4. High-value user VIP loyalty program</div>
+        <div class="d-desc"><strong>Problem:</strong> High-Value users (session_count ≥10, has_purchase) still churn at 35.8%. Each churned HV user costs $15.31 in ARPPU. There are 3,728 HV users at stake.<br><strong>Action:</strong> Auto-identify HV users at day 14. Send a personalized "VIP status unlocked" reward before dormancy window. Exclusive content, early access, or bonus currency — something non-purchasable.</div>
+        <div class="d-impact">💰 Impact: Reducing HV churn 35.8% → 20% saves 563 users = +$8,617 revenue</div>
+      </div>
+      <div class="decision-item">
+        <span class="d-badge" style="background:#eeedfe;color:#534ab7">🔭 Strategic — 2–3 months</span>
+        <div class="d-title">5. Local-currency pricing for IN/NG/PH markets</div>
+        <div class="d-desc"><strong>Problem:</strong> India (22% of users, ARPU $2.26), Nigeria (13%, ARPU $2.00), and Philippines (5%, ARPU $1.97) show below-average ARPU despite large user bases. USD pricing creates a hard ceiling in these markets.<br><strong>Action:</strong> Introduce local-currency pricing at 40–60% of USD price with local payment methods (UPI for IN, M-Pesa for NG). These markets have volume but price sensitivity at USD rates.</div>
+        <div class="d-impact">💰 Impact: 2× payer rate in IN/NG/PH = +$14,000 incremental annual revenue at current scale</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+const dauData = [504,506,553,563,537,532,528,526,536,546,522,570,564,602,596,603,599,562,657,595,611,589,632,662,621,628,598,649,710,674,742,675,721,705,662,726,701,729,708,681,738,741,722,720,705,748,772,758,744,723,769,752,785,785,808,802,807,856,805,815,786,811,823,800,845,869,855,900,848,866,891,873,905,968,927,907,906,945,850,950,925,887,981,991,949,917,964,958,953,995,1044,959,992,967,964,942,936,991,1054,997,1032,1050,1039,999,1076,1057,1001,1001,1104,1013,1065,1050,1054,1071,1099,1114,1094,1117,1150,1087,1129,1102,1093,1144,1127,1088,1155,1115,1137,1114,1203,1189,1190,1198,1225,1223,1193,1199,1253,1160,1260,1200,1233,1249,1226,1189,1284,1223,1304,1303,1308,1323,1269,1277,1230,1317,1305,1260,1318,1331,1355,1383,1330,1381,1380,1398,1379,1434,1450,1480,1457,1471,1497,1519,1510,1580,1560,1536,1585];
+const dauLabels = dauData.map((_,i) => { const d = new Date(2024,0,2); d.setDate(d.getDate()+i); return i%14===0?d.toLocaleDateString('en',{month:'short',day:'numeric'}):''; });
+
+new Chart(document.getElementById('dauChart'), {
+  type:'line',
+  data:{labels:dauLabels,datasets:[{label:'DAU',data:dauData,borderColor:'#5341c4',backgroundColor:'rgba(83,65,196,0.07)',fill:true,tension:0.4,pointRadius:0,borderWidth:2}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10}},grid:{display:false}},y:{ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}
+});
+
+new Chart(document.getElementById('daumauChart'), {
+  type:'bar',
+  data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{label:'DAU/MAU %',data:[4.8,6.0,6.5,7.3,7.9,8.8],backgroundColor:['#ccc8f0','#b0a9e8','#9388e0','#7f77dd','#6a5ed4','#5341c4'],borderRadius:5}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{ticks:{callback:v=>v+'%',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}
+});
+
+new Chart(document.getElementById('retChart'), {
+  type:'line',
+  data:{labels:['D0','D1','D7','D30'],datasets:[
+    {label:'Jan cohort',data:[100,100,8.6,8.7],borderColor:'#e8b4b8',tension:0.3,pointRadius:5,borderWidth:2},
+    {label:'Feb cohort',data:[100,100,10.0,10.8],borderColor:'#d4537e',tension:0.3,pointRadius:5,borderWidth:2},
+    {label:'Mar cohort',data:[100,100,13.0,13.1],borderColor:'#b07ec4',tension:0.3,pointRadius:5,borderWidth:2},
+    {label:'Apr cohort',data:[100,100,19.8,16.9],borderColor:'#7f77dd',tension:0.3,pointRadius:5,borderWidth:2},
+    {label:'May cohort',data:[100,100,29.2,29.3],borderColor:'#5341c4',tension:0.3,pointRadius:5,borderWidth:2.5},
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10},boxWidth:12,padding:8}}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{ticks:{callback:v=>v+'%',font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}
+});
+
+const cohorts = [{c:'2024-01',u:12071,d7:8.6,d30:8.7},{c:'2024-02',u:6956,d7:10.0,d30:10.8},{c:'2024-03',u:4455,d7:13.0,d30:13.1},{c:'2024-04',u:2550,d7:19.8,d30:16.9},{c:'2024-05',u:1593,d7:29.2,d30:29.3},{c:'2024-06',u:2375,d7:15.7,d30:0}];
+const tbody = document.getElementById('cohortBody');
+cohorts.forEach(c => {
+  function heat(v) {
+    if(v>=20) return 'background:#d4f0e6;color:#085041';
+    if(v>=12) return 'background:#eeedfe;color:#3c3489';
+    if(v>=8)  return 'background:#fef3e2;color:#854f0b';
+    return 'background:#fde8e8;color:#c0392b';
+  }
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td style="font-weight:500">${c.c}</td><td>${c.u.toLocaleString()}</td><td>100%</td><td><span class="heat" style="${heat(c.d7)}">${c.d7}%</span></td><td><span class="heat" style="${heat(c.d30)}">${c.d30}%</span></td><td style="color:${c.d7>=15?'#0f6e56':'#c0392b'};font-size:12px;font-weight:500">${c.d7>=15?'↑ Improving':'↓ Needs work'}</td>`;
+  tbody.appendChild(tr);
+});
+
+const funnelData = [{s:'Install',u:30000,p:100,c:'#3c3489'},{s:'First session',u:30000,p:100,c:'#5341c4'},{s:'Repeat session',u:22760,p:75.9,c:'#7f77dd'},{s:'Purchase',u:5116,p:17.1,c:'#afa9ec'}];
+const fv = document.getElementById('funnelViz');
+funnelData.forEach((f,i) => {
+  const drop = i===0?'':`<span style="font-size:11px;color:${f.p<76?'#c0392b':'#888'};margin-left:6px">${f.p<100?'▼ drop: '+(100-f.p).toFixed(1)+'%':''}</span>`;
+  fv.innerHTML += `<div class="funnel-row"><div class="funnel-label">${f.s}${drop}</div><div class="funnel-bar-wrap"><div class="funnel-bar" style="width:${f.p}%;background:${f.c}">${f.u.toLocaleString()}</div></div><div class="funnel-pct">${f.p.toFixed(1)}%</div></div>`;
+});
+
+const segs = [{n:'High-Value',sh:12.4,ch:35.8,c:'#5341c4'},{n:'Engaged',sh:32.6,ch:64.2,c:'#7f77dd'},{n:'Casual',sh:30.9,ch:88.1,c:'#b0a9e8'},{n:'Dormant',sh:24.1,ch:79.0,c:'#d3d1c7'}];
+const sv = document.getElementById('segViz');
+segs.forEach(s => { sv.innerHTML += `<div class="seg-row"><div class="seg-name" style="color:${s.c}">${s.n}</div><div class="seg-bar-wrap"><div class="seg-bar" style="width:${s.sh*3}%;background:${s.c}"></div></div><div class="seg-stats">${s.sh}% of users · churn ${s.ch}%</div></div>`; });
+
+new Chart(document.getElementById('riskChart'), {
+  type:'doughnut',
+  data:{labels:['Critical >80%','High 60–80%','Medium 30–60%','Low <30%'],datasets:[{data:[13933,10458,3905,1704],backgroundColor:['#e74c3c','#e67e22','#7f77dd','#1d9e75'],borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{font:{size:10},boxWidth:10,padding:6}}}}
+});
+
+const feats = [{n:'Session count',v:0.361,c:'#e74c3c'},{n:'Days active',v:0.361,c:'#e74c3c'},{n:'Early sessions',v:0.197,c:'#e67e22'},{n:'D7 retained',v:0.107,c:'#7f77dd'},{n:'Has purchase',v:0.017,c:'#1d9e75'},{n:'Level completes',v:0.014,c:'#1d9e75'}];
+const fv2 = document.getElementById('featViz');
+feats.forEach(f => { fv2.innerHTML += `<div class="feat-row"><div class="feat-name">${f.n}</div><div class="feat-bar-wrap"><div class="feat-bar" style="width:${(f.v/0.361*100).toFixed(0)}%;background:${f.c}"></div></div><div class="feat-val">${f.v.toFixed(3)}</div></div>`; });
+
+new Chart(document.getElementById('earlyChart'), {
+  type:'bar',
+  data:{labels:['≤1 session (D0–D2)','≤2 sessions','≤3 sessions','≤5 sessions'],datasets:[{label:'Churn rate',data:[74.4,72.4,71.6,71.6],backgroundColor:['#e74c3c','#e67e22','#7f77dd','#5341c4'],borderRadius:4}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{ticks:{callback:v=>v+'%',font:{size:11}},max:90,grid:{color:'rgba(0,0,0,0.05)'}}}}
+});
+
+new Chart(document.getElementById('countryChart'), {
+  type:'bar',
+  data:{labels:['🇮🇳 IN','🇺🇸 US','🇳🇬 NG','🇧🇷 BR','🇮🇩 ID','🇩🇪 DE','🇫🇷 FR','🇲🇽 MX','🇬🇧 GB','🇵🇭 PH'],datasets:[{label:'Revenue',data:[14909,12937,7831,7102,6327,5280,4964,3645,3031,2922],backgroundColor:'#5341c4',borderRadius:3,barThickness:18}]},
+  options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>'$'+Math.round(v/1000)+'K',font:{size:10}},grid:{color:'rgba(0,0,0,0.05)'}},y:{grid:{display:false},ticks:{font:{size:11}}}}}
+});
+
+new Chart(document.getElementById('segRevChart'), {
+  type:'doughnut',
+  data:{labels:['High-Value 12.4%','Engaged 32.6%','Casual 30.9%','Dormant 24.1%'],datasets:[{data:[57064,10900,985,1],backgroundColor:['#5341c4','#7f77dd','#b0a9e8','#e0ddf5'],borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10,padding:8}}}}
+});
+
+new Chart(document.getElementById('ltvChart'), {
+  type:'bar',
+  data:{labels:['Now (11%)','Target A (15%)','Target B (20%)','Target C (25%)'],datasets:[{label:'Approx LTV ($)',data:[1.66,2.10,3.00,4.12],backgroundColor:['#d3d1c7','#b0a9e8','#5341c4','#3c3089'],borderRadius:5}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{ticks:{callback:v=>'$'+v.toFixed(2),font:{size:11}},grid:{color:'rgba(0,0,0,0.05)'}}}}
+});
+
+new Chart(document.getElementById('abChart'), {
+  type:'bar',
+  data:{labels:['Control — 7 steps','Variant — 3 steps'],datasets:[{label:'D7 Retention %',data:[12.0,16.7],backgroundColor:['#b0a9e8','#1d9e75'],borderRadius:5,barThickness:60}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' D7 retention: '+c.raw+'%'}}},scales:{x:{grid:{display:false},ticks:{font:{size:12}}},y:{ticks:{callback:v=>v+'%',font:{size:11}},max:22,grid:{color:'rgba(0,0,0,0.05)'}}}}
+});
+</script>
+</body>
+</html>
